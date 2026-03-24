@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tableau de Bord – Plan de Chasse GG 012 | Triennal 2023-2025</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --forest: #1a3c2a;
+    --forest-mid: #2d5a3d;
+    --forest-light: #4a8c5c;
+    --accent: #e8a820;
+    --bg: #f0f4f0;
+    --card: #ffffff;
+    --text: #1a2a1a;
+    --muted: #6b7b6b;
+    --border: #d0ddd0;
+    --success: #27ae60;
+    --warning: #f39c12;
+    --danger: #e74c3c;
+    --info: #3498db;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+  header {
+    background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
+    color: #fff; padding: 1.5rem;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .logo-icon { font-size: 2rem; }
+  .header-title h1 { font-size: 1.2rem; font-weight: 700; }
+  .header-title p { font-size: 0.75rem; opacity: 0.8; }
+  .badge-date { background: var(--accent); color: var(--forest); padding: 2px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; }
+
+  nav.nav-tabs { 
+    background: var(--forest-mid); display: flex; overflow-x: auto; 
+    padding: 0 1rem; white-space: nowrap; scrollbar-width: none; 
+  }
+  .nav-tab {
+    padding: 12px 18px; color: rgba(255,255,255,0.7); font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s;
+  }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .page { display: none; padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  .section-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1rem; font-weight: 700; color: var(--forest); margin: 2rem 0 1rem;
+  }
+  .section-line { flex: 1; height: 2px; background: linear-gradient(90deg, var(--forest-light), transparent); }
+
+  .kpi-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+    gap: 1rem; margin-bottom: 2rem; 
+  }
+
+  .card { 
+    background: var(--card); border-radius: 12px; padding: 1.2rem; 
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-top: 4px solid var(--forest-light); 
+  }
+  .kpi-card.near100 { border-top-color: #8e44ad; }
+  .kpi-card.warning { border-top-color: var(--warning); }
+  .kpi-card.success { border-top-color: var(--success); }
+  .kpi-card.info { border-top-color: var(--info); }
+  
+  .kpi-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .kpi-value { font-size: 1.8rem; font-weight: 800; margin: 4px 0; color: var(--forest); }
+  .kpi-sub { font-size: 0.75rem; color: var(--muted); }
+
+  .progress-wrap { margin-top: 8px; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; }
+
+  .chart-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
+    gap: 1.5rem; margin-bottom: 1.5rem; 
+  }
+  .chart-container { position: relative; width: 100%; height: 300px; }
+
+  .matrix-wrap { overflow-x: auto; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  table.matrix { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.85rem; min-width: 600px; }
+  table.matrix thead th { background: var(--forest); color: #fff; padding: 12px; text-align: center; }
+  table.matrix td { padding: 12px; border-bottom: 1px solid var(--border); text-align: center; }
+  table.matrix td:first-child { text-align: left; font-weight: 600; color: var(--forest); }
+
+  .badge { padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; }
+  .badge-success { background: #d4edda; color: #155724; }
+  .badge-warning { background: #fff3cd; color: #856404; }
+  .badge-info { background: #cce5ff; color: #004085; }
+  .badge-purple { background: #f3e5f5; color: #7b1fa2; }
+
+  footer { text-align: center; padding: 2rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="logo-icon">🦌</span>
+    <div class="header-title">
+      <h1>PLAN DE CHASSE GG 012</h1>
+      <p>Massif du Tardenois · Bilan Triennal 2023–2025</p>
+    </div>
+  </div>
+  <div class="badge-date">Bilan Final au 23/03/2026</div>
+</header>
+
+<nav class="nav-tabs">
+  <div class="nav-tab active" onclick="showPage('p1',this)">📊 Vue Globale</div>
+  <div class="nav-tab" onclick="showPage('p3',this)">🔬 Structure</div>
+  <div class="nav-tab" onclick="showPage('p4',this)">📈 Dynamique Annuelle</div>
+  <div class="nav-tab" onclick="showPage('p5',this)">🌿 Saison 2025</div>
+</nav>
+
+<!-- ══ PAGE 1 – VUE MASSIF ══ -->
+<div id="p1" class="page active">
+  <div class="section-title"><span class="icon">🎯</span> Taux de Réalisation Triennale (Final) <div class="section-line"></div></div>
+  <div class="kpi-grid">
+    <div class="card kpi-card near100">
+      <div class="kpi-label">Cerf mâle 1 (CEM1)</div>
+      <div class="kpi-value" style="color:#8e44ad">95%</div>
+      <div class="kpi-sub">37 / 39 réalisés</div>
+      <div class="progress-wrap"><div class="progress-fill" style="width:95%; background:#8e44ad"></div></div>
+    </div>
+    <div class="card kpi-card near100">
+      <div class="kpi-label">Cerf mâle 2 (CEM2)</div>
+      <div class="kpi-value" style="color:#8e44ad">94%</div>
+      <div class="kpi-sub">15 / 16 réalisés</div>
+      <div class="progress-wrap"><div class="progress-fill" style="width:94%; background:#8e44ad"></div></div>
+    </div>
+    <div class="card kpi-card warning">
+      <div class="kpi-label">Biche / Faon (CEF)</div>
+      <div class="kpi-value" style="color:var(--warning)">37%</div>
+      <div class="kpi-sub">41 / 111 réalisés</div>
+      <div class="progress-wrap"><div class="progress-fill" style="width:37%; background:var(--warning)"></div></div>
+    </div>
+    <div class="card kpi-card success">
+      <div class="kpi-label">Sanglier (SAI)</div>
+      <div class="kpi-value" style="color:var(--success)">69%</div>
+      <div class="kpi-sub">3 653 / 5 294 réalisés</div>
+      <div class="progress-wrap"><div class="progress-fill" style="width:69%; background:var(--success)"></div></div>
+    </div>
+    <div class="card kpi-card info">
+      <div class="kpi-label">Chevreuil (CHI)</div>
+      <div class="kpi-value" style="color:var(--info)">61%</div>
+      <div class="kpi-sub">1 145 / 1 872 réalisés</div>
+      <div class="progress-wrap"><div class="progress-fill" style="width:61%; background:var(--info)"></div></div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <h3 style="margin-bottom:1rem; font-size:0.9rem">Attributions vs Prélèvements Triennaux</h3>
+      <div class="chart-container"><canvas id="chartAttrPrelGrandes"></canvas></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:1rem; font-size:0.9rem">Réalisation Cervidés (Cumul 2023-2025)</h3>
+      <div class="chart-container"><canvas id="chartAttrPrelCerv"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE 3 – STRUCTURE PRÉLÈVEMENTS ══ -->
+<div id="p3" class="page">
+  <div class="section-title">🐗 Structure Sanglier (Histogrammes) <div class="section-line"></div></div>
+  <div class="chart-grid">
+    <div class="card"><h3>Saison 2025 (Volumes par catégorie)</h3><div class="chart-container"><canvas id="chartSAI2025"></canvas></div></div>
+    <div class="card"><h3>Total Triennal (Volumes par catégorie)</h3><div class="chart-container"><canvas id="chartSAITriennal"></canvas></div></div>
+  </div>
+
+  <div class="section-title">🦌 Structure Chevreuil (Histogrammes) <div class="section-line"></div></div>
+  <div class="chart-grid">
+    <div class="card"><h3>Saison 2025 (Volumes par catégorie)</h3><div class="chart-container"><canvas id="chartCHI2025"></canvas></div></div>
+    <div class="card"><h3>Total Triennal (Volumes par catégorie)</h3><div class="chart-container"><canvas id="chartCHITriennal"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══ PAGE 4 – DYNAMIQUE ANNUELLE ══ -->
+<div id="p4" class="page">
+  <div class="section-title">📈 Évolution du Plan de Chasse <div class="section-line"></div></div>
+  <div class="chart-grid">
+    <div class="card"><h3>Sanglier (SAI)</h3><div class="chart-container"><canvas id="chartSAILine"></canvas></div></div>
+    <div class="card"><h3>Chevreuil (CHI)</h3><div class="chart-container"><canvas id="chartCHILine"></canvas></div></div>
+  </div>
+
+  <div class="section-title">🔢 Bilan Triennal par Espèce <div class="section-line"></div></div>
+  <div class="matrix-wrap">
+    <table class="matrix">
+      <thead>
+        <tr><th>Espèce</th><th>Attr. Triennale</th><th>2023</th><th>2024</th><th>2025</th><th>Total</th><th>%</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>🦌 CEM1</td><td>39</td><td>6</td><td>11</td><td>20</td><td>37</td><td><span class="badge badge-purple">95%</span></td></tr>
+        <tr><td>🦌 CEM2</td><td>16</td><td>6</td><td>5</td><td>4</td><td>15</td><td><span class="badge badge-purple">94%</span></td></tr>
+        <tr><td>🦌 CEF</td><td>111</td><td>9</td><td>8</td><td>24</td><td>41</td><td><span class="badge badge-warning">37%</span></td></tr>
+        <tr><td>🦌 CHI</td><td>1872</td><td>399</td><td>258</td><td>488</td><td>1145</td><td><span class="badge badge-info">61%</span></td></tr>
+        <tr><td>🐗 SAI</td><td>5294</td><td>1054</td><td>1117</td><td>1482</td><td>3653</td><td><span class="badge badge-success">69%</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ PAGE 5 – SAISONNALITÉ ══ -->
+<div id="p5" class="page">
+  <div class="section-title">🌿 Rythme Mensuel - Saison 2025 <div class="section-line"></div></div>
+  <div class="chart-grid">
+    <div class="card"><h3>Cumul Sanglier</h3><div class="chart-container"><canvas id="chartSAICumul"></canvas></div></div>
+    <div class="card"><h3>Cumul Chevreuil</h3><div class="chart-container"><canvas id="chartCHICumul"></canvas></div></div>
+  </div>
+  <div class="matrix-wrap">
+    <table class="matrix">
+      <thead><tr><th>Mois</th><th>SAI mensuel</th><th>SAI Cumulé</th><th>CHI mensuel</th><th>CHI Cumulé</th></tr></thead>
+      <tbody id="seasonTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>
+  Données source : Rapport LISBRB du 23/03/2026 · Massif du Tardenois GG 012
+</footer>
+
+<script>
+function showPage(id, tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  tab.classList.add('active');
+}
+
+const C = { forest:'#1a3c2a', forestL:'#2d5a3d', accent:'#e8a820', info:'#3498db', success:'#27ae60', danger:'#e74c3c', warning:'#f39c12', purple:'#8e44ad', pink:'#e91e63', teal:'#16a085' };
+
+const chartOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: { y: { beginAtZero: true, grid: { color: '#eee' } }, x: { grid: { display: false } } }
+};
+
+// PAGE 1
+new Chart(document.getElementById('chartAttrPrelGrandes'), {
+  type:'bar',
+  data: { labels:['CHI','SAI'], datasets:[
+    {label:'Attribution', data:[1872, 5294], backgroundColor:C.forestL+'cc'},
+    {label:'Prélèvements', data:[1145, 3653], backgroundColor:C.success}
+  ]},
+  options: { ...chartOptions, plugins: { legend: { display: true, position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('chartAttrPrelCerv'), {
+  type:'bar',
+  data: { labels:['CEM1','CEM2','CEF'], datasets:[
+    {label:'Prélèvements', data:[37, 15, 41], backgroundColor:C.purple}
+  ]},
+  options: chartOptions
+});
+
+// PAGE 3 - HISTOGRAMMES
+new Chart(document.getElementById('chartSAI2025'), {
+  type:'bar',
+  data: { labels:['M.Ad.', 'M.Lég.', 'F.Lég.', 'F.Ad.'], datasets:[{ data:[372, 307, 368, 435], backgroundColor:[C.forest, C.forestL, C.accent, C.warning] }]},
+  options: chartOptions
+});
+
+new Chart(document.getElementById('chartSAITriennal'), {
+  type:'bar',
+  data: { labels:['M.Ad.', 'M.Lég.', 'F.Lég.', 'F.Ad.'], datasets:[{ data:[929, 814, 879, 1031], backgroundColor:[C.forest, C.forestL, C.accent, C.warning] }]},
+  options: chartOptions
+});
+
+new Chart(document.getElementById('chartCHI2025'), {
+  type:'bar',
+  data: { labels:['Chevrettes', 'Brocards', 'J.Mâles', 'J.Fem.'], datasets:[{ data:[169, 219, 59, 41], backgroundColor:[C.info, C.teal, C.purple, C.pink] }]},
+  options: chartOptions
+});
+
+new Chart(document.getElementById('chartCHITriennal'), {
+  type:'bar',
+  data: { labels:['Chevrettes', 'Brocards', 'J.Mâles', 'J.Fem.'], datasets:[{ data:[378, 524, 143, 100], backgroundColor:[C.info, C.teal, C.purple, C.pink] }]},
+  options: chartOptions
+});
+
+// PAGE 4 - LIGNES
+new Chart(document.getElementById('chartSAILine'), {
+  type:'line',
+  data: { labels:['2023','2024','2025'], datasets:[{ data:[1054, 1117, 1482], borderColor:C.success, backgroundColor:C.success+'22', fill:true, tension:0.3 }]},
+  options: chartOptions
+});
+
+new Chart(document.getElementById('chartCHILine'), {
+  type:'line',
+  data: { labels:['2023','2024','2025'], datasets:[{ data:[399, 258, 488], borderColor:C.info, backgroundColor:C.info+'22', fill:true, tension:0.3 }]},
+  options: chartOptions
+});
+
+// PAGE 5 - SAISONNALITÉ
+const MOIS = ['Juin','Juil','Août','Sept','Oct','Nov','Déc','Jan','Fév','Mars'];
+const saiMois = [33, 30, 27, 27, 96, 276, 314, 311, 358, 10];
+const chiMois = [3, 6, 11, 14, 58, 66, 72, 86, 169, 3];
+let cS=0, cC=0;
+const saiCumul = saiMois.map(v => cS += v);
+const chiCumul = chiMois.map(v => cC += v);
+
+new Chart(document.getElementById('chartSAICumul'), {
+  type:'line',
+  data: { labels:MOIS, datasets:[{ data:saiCumul, borderColor:C.success, tension:0.3 }]},
+  options: chartOptions
+});
+
+new Chart(document.getElementById('chartCHICumul'), {
+  type:'line',
+  data: { labels:MOIS, datasets:[{ data:chiCumul, borderColor:C.info, tension:0.3 }]},
+  options: chartOptions
+});
+
+const stBody = document.getElementById('seasonTableBody');
+MOIS.forEach((m, i) => {
+  stBody.innerHTML += `<tr><td>${m} 25/26</td><td>${saiMois[i]}</td><td><strong>${saiCumul[i]}</strong></td><td>${chiMois[i]}</td><td><strong>${chiCumul[i]}</strong></td></tr>`;
+});
+</script>
+</body>
+</html>
